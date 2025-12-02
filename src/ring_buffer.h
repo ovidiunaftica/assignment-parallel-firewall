@@ -5,7 +5,7 @@
 
 #include <sys/types.h>
 #include <string.h>
-
+#include <pthread.h>
 typedef struct so_ring_buffer_t {
 	char *data;
 
@@ -16,6 +16,10 @@ typedef struct so_ring_buffer_t {
 	size_t cap;
 
 	/* TODO: Add syncronization primitives */
+	int stop;
+	pthread_mutex_t mutex;
+	pthread_cond_t nu_e_plin;
+	pthread_cond_t nu_e_gol;
 } so_ring_buffer_t;
 
 int     ring_buffer_init(so_ring_buffer_t *rb, size_t cap);
