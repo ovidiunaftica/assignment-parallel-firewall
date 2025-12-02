@@ -10,6 +10,11 @@ typedef struct so_consumer_ctx_t {
 	struct so_ring_buffer_t *producer_rb;
 
     /* TODO: add synchronization primitives for timestamp ordering */
+	pthread_mutex_t *mutex_pachet;
+	pthread_mutex_t *mutex_log;
+	unsigned long *nr_crt;
+	unsigned long *nr_wait;
+	pthread_cond_t *wait;
 } so_consumer_ctx_t;
 
 int create_consumers(pthread_t *tids,

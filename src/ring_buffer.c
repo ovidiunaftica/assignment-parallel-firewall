@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "ring_buffer.h"
-
+#include <stdlib.h>
+#include <string.h>
 int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 {
 	/* TODO: implement ring_buffer_init */
