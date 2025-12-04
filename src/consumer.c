@@ -9,16 +9,17 @@
 #include "packet.h"
 #include "utils.h"
 FILE *fisier_log;
-void consumer_thread(so_consumer_ctx_t *ctx)
+void *consumer_thread(so_consumer_ctx_t *ctx)
 {
 	/* TODO: implement consumer thread */
 	char buffer_pachet[PKT_SZ];
 	size_t size;
 	unsigned long nr_crt;
-	while(1) {
+
+	while (1) {
 		pthread_mutex_lock(ctx->mutex_pachet);
 		size = ring_buffer_dequeue(ctx->producer_rb, buffer_pachet, PKT_SZ);
-		if(size <= 0) {
+		if (size <= 0) {
 			pthread_mutex_unlock(ctx->mutex_pachet);
 			break;
 		}
@@ -29,17 +30,18 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 		int process = process_packet(pachet);
 		unsigned long hash = packet_hash(pachet);
 		unsigned long timestamp = pachet->hdr.timestamp;
+
 		pthread_mutex_lock(ctx->mutex_log);
-		while(nr_crt != *ctx->nr_wait) {
+		while (nr_crt != *ctx->nr_wait)
 			pthread_cond_wait(ctx->wait, ctx->mutex_log);
-		}
 		fprintf(fisier_log, "%s %016lx %lu\n", RES_TO_STR(process), hash, timestamp);
 		fflush(fisier_log);
 		(*ctx->nr_wait)++;
 		pthread_cond_broadcast(ctx->wait);
 		pthread_mutex_unlock(ctx->mutex_log);
 	}
-	(void) ctx;
+	(void)ctx;
+	return NULL;
 }
 
 int create_consumers(pthread_t *tids,
@@ -53,12 +55,14 @@ int create_consumers(pthread_t *tids,
 	unsigned long *in = malloc(sizeof(unsigned long));
 	unsigned long *out = malloc(sizeof(unsigned long));
 	pthread_cond_t *conditie = malloc(sizeof(pthread_cond_t));
+
 	pthread_mutex_init(mutex_pachet, NULL);
 	*in = 0;
 	*out = 0;
 	pthread_mutex_init(mutex_log, NULL);
 	pthread_cond_init(conditie, NULL);
 	so_consumer_ctx_t *ctx = malloc(num_consumers * sizeof(so_consumer_ctx_t));
+
 	for (int i = 0; i < num_consumers; i++) {
 		/*
 		 * TODO: Launch consumer threads
